@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CDT Digital · Banco Falabella (prototipo)</title>
+<style>
+:root{
+  --green:#7AB317;       /* verde Falabella */
+  --green-d:#4E7F0E;
+  --green-dd:#2F4A0B;
+  --lime:#B5D334;
+  --ink:#2B2F2A;         /* gris carbón */
+  --ink2:#5B6358;
+  --bg:#F6F8EE;          /* crema verdosa */
+  --card:#FFFFFF;
+  --line:#DDE3CC;
+  --gold:#C9A24A;
+  --r:22px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:#d9dfc9;color:var(--ink);display:flex;align-items:center;justify-content:center}
+.serif{font-family:Georgia,"Times New Roman",serif;letter-spacing:-.02em}
+#phone{width:390px;height:820px;max-height:100vh;background:var(--bg);border-radius:36px;box-shadow:0 20px 60px #0004;position:relative;overflow:hidden;display:flex;flex-direction:column}
+@media(max-width:430px){#phone{width:100vw;height:100vh;border-radius:0}}
+.status{height:30px;flex:none}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;background:var(--bg);padding-top:30px}
+.screen.on{display:flex;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+.scroll{flex:1;overflow-y:auto;padding:0 22px 24px}
+.scroll::-webkit-scrollbar{display:none}
+.top{display:flex;align-items:center;justify-content:space-between;padding:10px 20px;flex:none}
+.chip{background:#E7EDD3;border-radius:999px;padding:12px 22px;font-size:19px;display:flex;gap:8px;align-items:center;font-family:Georgia,serif;cursor:pointer}
+.ib{width:40px;height:40px;border:0;background:none;display:grid;place-items:center;cursor:pointer;border-radius:50%;color:var(--ink)}
+.ib svg{width:26px;height:26px}
+h1{font-family:Georgia,serif;font-weight:400;font-size:34px;line-height:1.05;letter-spacing:-.03em;margin:14px 0 10px}
+h2{font-size:15px;font-weight:600;margin:0 0 6px}
+p.sub{color:var(--ink2);font-size:15px;line-height:1.45}
+.big{font-family:Georgia,serif;font-size:56px;letter-spacing:-.04em;line-height:1}
+.btn{display:block;width:100%;border:0;border-radius:999px;padding:18px;font-size:17px;font-weight:600;background:var(--green-dd);color:#fff;cursor:pointer;transition:.15s}
+.btn:active{transform:scale(.98)}
+.btn.green{background:var(--green);color:#1d2a05}
+.btn.ghost{background:#E7EDD3;color:var(--ink)}
+.btn:disabled{opacity:.4}
+.foot{padding:12px 22px 14px;flex:none;background:linear-gradient(transparent,var(--bg) 25%)}
+.list{background:var(--card);border-radius:var(--r);border:1px solid var(--line);margin:14px 0}
+.row{display:flex;align-items:center;gap:14px;padding:16px 18px;cursor:pointer}
+.row+.row{border-top:1px solid var(--line)}
+.row .ico{width:34px;height:34px;color:var(--green-d);flex:none}
+.row b{display:block;font-weight:600;font-size:16px}
+.row span{color:var(--ink2);font-size:14px}
+.row .chev{margin-left:auto;color:var(--ink2);width:20px;height:20px;flex:none}
+.nav{flex:none;display:flex;justify-content:space-around;padding:12px 0 14px;border-top:1px solid var(--line);background:var(--bg)}
+.nav button{border:0;background:none;color:#A9B29A;width:64px;height:40px;display:grid;place-items:center;cursor:pointer}
+.nav button.on{color:var(--green-dd)}
+.nav svg{width:34px;height:34px}
+.hero{display:grid;place-items:center;padding:6px 0}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--green-d);font-size:15px;letter-spacing:-.01em}
+.brand i{width:22px;height:22px;border-radius:7px;background:conic-gradient(var(--lime),var(--green),var(--green-d),var(--lime));display:inline-block}
+.brand em{font-style:normal;color:var(--ink);font-weight:600}
+.pill{display:inline-block;background:#E7EDD3;color:var(--green-dd);padding:4px 10px;border-radius:99px;font-size:12px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin:14px 0}
+.cdt{background:linear-gradient(135deg,var(--green-dd),#43690F 60%,var(--green));color:#fff;border:0}
+.cdt .k{opacity:.75;font-size:13px}
+.cdt .v{font-family:Georgia,serif;font-size:30px;margin:2px 0 10px}
+.bar{height:8px;background:#ffffff35;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--lime);border-radius:9px}
+.chart{height:170px;display:flex;align-items:flex-end;gap:2px;margin:10px 0 6px;position:relative}
+.chart i{flex:1;background:linear-gradient(#E3EDB5,#C9DE74);border-radius:3px 3px 0 0;min-height:2px;transition:height .3s}
+.chart i:last-child{background:linear-gradient(var(--green),var(--green-d))}
+.axis{display:flex;justify-content:space-between;color:var(--ink2);font-size:13px}
+.seg{display:flex;background:#E7EDD3;border-radius:999px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:none;padding:13px 4px;border-radius:999px;font-size:15px;cursor:pointer;color:var(--ink);font-weight:500}
+.seg button.on{background:#fff;font-weight:700;box-shadow:0 1px 4px #0002}
+.center{text-align:center}
+input[type=range]{-webkit-appearance:none;width:100%;height:36px;background:none}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:9px;background:linear-gradient(90deg,var(--green) var(--p,0%),#DDE3CC var(--p,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:4px solid var(--green-dd);margin-top:-11px;box-shadow:0 2px 6px #0003}
+.amt{display:inline-block;background:var(--green-dd);color:#fff;font-weight:700;padding:10px 18px;border-radius:12px;font-size:20px}
+.kv{display:flex;justify-content:space-between;padding:10px 0;font-size:15px}
+.kv+.kv{border-top:1px solid var(--line)}
+.kv span{color:var(--ink2)}
+.kv b{font-weight:600}
+.fine{font-size:12.5px;color:var(--ink2);line-height:1.45;margin-top:12px}
+.terms{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.term{border:1.5px solid var(--line);background:#fff;border-radius:18px;padding:14px;cursor:pointer}
+.term.on{border-color:var(--green);background:#F1F8DE;box-shadow:0 0 0 2px #7AB31733}
+.term b{font-size:17px;display:block}
+.term .r{font-family:Georgia,serif;font-size:24px;color:var(--green-d)}
+.term small{color:var(--ink2);font-size:12px}
+.field{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.field small{color:var(--ink2);display:block;font-size:12.5px}
+.opt{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);background:#fff;border-radius:18px;padding:14px;margin:10px 0;cursor:pointer}
+.opt.on{border-color:var(--green);background:#F1F8DE}
+.opt .dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex:none;margin-top:2px}
+.opt.on .dot{border:6px solid var(--green-d)}
+.opt b{display:block;font-size:15px}.opt span{font-size:13px;color:var(--ink2)}
+.learn{display:flex;gap:12px;overflow-x:auto;margin:10px -22px 22px;padding:2px 22px 8px}
+.learn::-webkit-scrollbar{display:none}
+.lc{flex:none;width:158px;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 1px 6px #0002;cursor:pointer}
+.lc .im{height:100px;display:grid;place-items:center;font-size:40px}
+.lc div.t{padding:12px;font-size:15px;line-height:1.3}
+.lc small{color:var(--ink2);display:block;margin-bottom:4px;font-size:13px}
+.sheet-bg{position:absolute;inset:0;background:#0006;display:none;align-items:flex-end;z-index:20}
+.sheet-bg.on{display:flex}
+.sheet{background:var(--bg);width:100%;border-radius:28px 28px 0 0;padding:22px 22px 26px;max-height:80%;overflow:auto;animation:up .25s ease}
+@keyframes up{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+.sheet h3{font-family:Georgia,serif;font-weight:400;font-size:26px;margin-bottom:10px}
+.sheet p{color:var(--ink2);line-height:1.5;margin-bottom:12px;font-size:15px}
+.qrbox{display:grid;place-items:center;margin:18px 0;position:relative}
+.qrbox canvas{width:290px;height:290px}
+.qrlogo{position:absolute;width:62px;height:62px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 2px 8px #0003}
+.qrlogo i{width:46px;height:46px;border-radius:50%;background:conic-gradient(var(--lime),var(--green),var(--green-d),var(--lime))}
+.ok{width:96px;height:96px;border-radius:50%;background:var(--green);display:grid;place-items:center;margin:20px auto;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.ok svg{width:52px;height:52px;color:#fff}
+.stepper{display:flex;gap:6px;padding:0 22px 6px}
+.stepper i{flex:1;height:4px;border-radius:4px;background:var(--line)}
+.stepper i.on{background:var(--green-d)}
+.toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:30;white-space:nowrap}
+.toast.on{opacity:1}
+.demo{position:fixed;top:10px;left:12px;font-size:12px;color:#4b5440;max-width:240px;line-height:1.4}
+@media(max-width:900px){.demo{display:none}}
+</style>
+</head>
+<body>
+<div class="demo"><b>Prototipo CDT Digital</b><br>Banco Falabella Colombia. Tasas, montos y marca son ilustrativos; no es un producto real.</div>
+
+<div id="phone">
+
+<!-- HOME -->
+<section class="screen on" id="home">
+  <div class="top">
+    <button class="ib" onclick="go('share')" aria-label="QR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v1M14 21h2M19 18v3h2"/></svg></button>
+    <div class="chip">Mis CDT <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 9l7 7 7-7"/></svg></div>
+    <button class="ib" onclick="toast('Menú: perfil, cuentas, ayuda')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+  </div>
+  <div class="scroll" id="homeBody"></div>
+  <div class="nav" data-nav></div>
+</section>
+
+<!-- INVERTIR -->
+<section class="screen" id="invest">
+  <div class="top">
+    <button class="ib" onclick="go('share')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v1M14 21h2M19 18v3h2"/></svg></button>
+    <div class="chip">Mis CDT <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 9l7 7 7-7"/></svg></div>
+    <span style="width:40px"></span>
+  </div>
+  <div class="scroll" id="investBody"></div>
+  <div class="foot"><button class="btn" onclick="startOpen()">Abrir un CDT</button></div>
+  <div class="nav" data-nav></div>
+</section>
+
+<!-- APRENDER -->
+<section class="screen" id="learn">
+  <div class="top"><span></span><span></span><button class="ib" onclick="toast('Menú')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div>
+  <div class="scroll">
+    <h1 style="font-size:52px;margin-top:20px">Aprende</h1>
+    <p class="sub">Guías rápidas para ponerte al día con el ahorro e inversión en CDT.</p>
+    <h2 style="font-size:22px;font-weight:500;margin:28px 0 0">Conceptos básicos</h2>
+    <div class="learn" id="l1"></div>
+    <h2 style="font-size:22px;font-weight:500;margin:6px 0 0">Tu CDT Falabella</h2>
+    <div class="learn" id="l2"></div>
+  </div>
+  <div class="nav" data-nav></div>
+</section>
+
+<!-- SIMULADOR -->
+<section class="screen" id="sim">
+  <div class="top"><button class="ib" onclick="back()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button><span class="brand"><i></i>Banco<em>Falabella</em></span><span style="width:40px"></span></div>
+  <div class="scroll">
+    <div class="big" id="simTotal">$0</div>
+    <p class="sub" style="font-weight:600;margin-top:10px" id="simLbl"></p>
+    <div style="text-align:right;font-weight:700;font-size:14px;margin-top:14px" id="simYear"></div>
+    <div class="chart" id="simChart"></div>
+    <div class="axis"><span>Hoy</span><span id="simEnd"></span></div>
+    <p class="center sub" style="margin:22px 0 6px">Monto a invertir</p>
+    <div class="center"><span class="amt" id="simAmt"></span></div>
+    <input type="range" id="simRange" min="500000" max="100000000" step="100000" value="5000000">
+    <div class="axis"><span>$500 mil</span><span>$100 millones</span></div>
+    <div class="seg" id="simTerms" style="margin-top:18px"></div>
+    <div class="card" style="margin-top:18px">
+      <div class="kv"><span>Tasa efectiva anual</span><b id="sR"></b></div>
+      <div class="kv"><span>Rendimientos brutos</span><b id="sG"></b></div>
+      <div class="kv"><span>Retención en la fuente (4%)</span><b id="sT"></b></div>
+      <div class="kv"><span>Rendimientos netos</span><b id="sN" style="color:var(--green-d)"></b></div>
+    </div>
+    <p class="fine">*Importante: los valores estimados son hipotéticos y solo informativos. Las tasas pueden variar según el momento de apertura. Producto respaldado por Fogafín hasta los límites legales vigentes.</p>
+  </div>
+  <div class="foot"><button class="btn" onclick="startOpen(true)">Abrir CDT con este monto</button></div>
+</section>
+
+<!-- ABRIR: paso 1 -->
+<section class="screen" id="open1">
+  <div class="top"><button class="ib" onclick="back()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button><span class="brand"><i></i>Nuevo CDT</span><span style="width:40px"></span></div>
+  <div class="stepper"><i class="on"></i><i></i><i></i></div>
+  <div class="scroll">
+    <h1>¿Cuánto quieres invertir?</h1>
+    <p class="sub">Desde $500.000. Tu dinero genera rendimientos fijos durante el plazo elegido.</p>
+    <div class="center" style="margin:22px 0 4px"><span class="big" id="oAmtBig">$0</span></div>
+    <input type="range" id="oRange" min="500000" max="100000000" step="100000">
+    <div class="seg" id="oQuick" style="margin:4px 0 20px"></div>
+    <h2>Plazo</h2>
+    <div class="terms" id="oTerms"></div>
+    <div class="card" style="margin-top:18px">
+      <div class="kv"><span>Recibirías al vencimiento (neto)</span><b id="oNet" style="color:var(--green-d)"></b></div>
+      <div class="kv"><span>Vencimiento</span><b id="oDate"></b></div>
+    </div>
+  </div>
+  <div class="foot"><button class="btn" onclick="go('open2')">Continuar</button></div>
+</section>
+
+<!-- ABRIR: paso 2 -->
+<section class="screen" id="open2">
+  <div class="top"><button class="ib" onclick="back()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button><span class="brand"><i></i>Nuevo CDT</span><span style="width:40px"></span></div>
+  <div class="stepper"><i class="on"></i><i class="on"></i><i></i></div>
+  <div class="scroll">
+    <h1>Personaliza tu CDT</h1>
+    <h2 style="margin-top:18px">Pago de rendimientos</h2>
+    <div class="opt on" data-pay="venc"><div class="dot"></div><div><b>Al vencimiento</b><span>Mayor rentabilidad: tus intereses se capitalizan.</span></div></div>
+    <div class="opt" data-pay="mes"><div class="dot"></div><div><b>Mensual</b><span>Recibe tus intereses cada mes en tu cuenta. Tasa nominal inferior.</span></div></div>
+    <h2 style="margin-top:20px">Al vencimiento</h2>
+    <div class="opt on" data-ren="cap"><div class="dot"></div><div><b>Renovar capital + intereses</b><span>Reinvertimos al mismo plazo con la tasa vigente.</span></div></div>
+    <div class="opt" data-ren="no"><div class="dot"></div><div><b>Abonar a mi cuenta</b><span>Recibe el dinero en tu cuenta de ahorros.</span></div></div>
+    <h2 style="margin-top:20px">Cuenta de origen</h2>
+    <div class="field" onclick="toast('Cuenta de ahorros ····4821 seleccionada')"><div>Cuenta de ahorros ····4821<small>Disponible $18.450.000</small></div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 5l7 7-7 7"/></svg></div>
+  </div>
+  <div class="foot"><button class="btn" onclick="renderReview();go('open3')">Revisar</button></div>
+</section>
+
+<!-- ABRIR: paso 3 -->
+<section class="screen" id="open3">
+  <div class="top"><button class="ib" onclick="back()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button><span class="brand"><i></i>Nuevo CDT</span><span style="width:40px"></span></div>
+  <div class="stepper"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+  <div class="scroll">
+    <h1>Confirma tu inversión</h1>
+    <div class="card cdt" id="rvCard"></div>
+    <div class="card" id="rvList"></div>
+    <label style="display:flex;gap:10px;font-size:13.5px;color:var(--ink2);line-height:1.4;cursor:pointer"><input type="checkbox" id="acc" style="accent-color:#4E7F0E;width:20px;height:20px;flex:none">Acepto los términos y condiciones del CDT y autorizo el débito de mi cuenta. Cancelación anticipada sujeta a las condiciones del banco.</label>
+  </div>
+  <div class="foot"><button class="btn green" id="confirmBtn" disabled onclick="confirmCdt()">Confirmar y abrir CDT</button></div>
+</section>
+
+<!-- ÉXITO -->
+<section class="screen" id="done">
+  <div class="scroll center" style="padding-top:60px">
+    <div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h1>¡Tu CDT está abierto!</h1>
+    <p class="sub" id="doneTxt"></p>
+    <div class="card" style="text-align:left" id="doneList"></div>
+  </div>
+  <div class="foot"><button class="btn" onclick="resetTo('invest')">Ver mis CDT</button><button class="btn ghost" style="margin-top:10px" onclick="go('share')">Invitar a aportar</button></div>
+</section>
+
+<!-- COMPARTIR QR -->
+<section class="screen" id="share">
+  <div class="top"><button class="ib" onclick="back()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button><span></span><span style="width:40px"></span></div>
+  <div class="scroll">
+    <h1 style="font-size:36px;margin-top:20px">Comparte este QR para que otros aporten a tu CDT meta</h1>
+    <div class="qrbox"><canvas id="qr" width="290" height="290"></canvas><div class="qrlogo"><i></i></div></div>
+    <p class="sub center">Familiares y amigos pueden sumar hasta <b>$5.000.000</b> más este año a tu CDT. Verán el monto restante para decidir cuánto enviar. Los aportes se invierten automáticamente al plazo de tu CDT.</p>
+  </div>
+  <div class="foot"><button class="btn" onclick="toast('Enlace copiado: falabella.co/cdt/gabriel')">↗ Compartir enlace</button></div>
+</section>
+
+<div class="sheet-bg" id="sheetBg" onclick="if(event.target===this)closeSheet()"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const cop=n=>'$'+Math.round(n).toLocaleString('es-CO');
+const short=n=>n>=1e6?'$'+(n/1e6).toFixed(n%1e6?1:0).replace('.',',')+' M':'$'+Math.round(n/1e3)+' mil';
+// Tasas EA ilustrativas
+const TERMS=[{d:90,n:'90 días',r:8.9},{d:180,n:'180 días',r:9.6},{d:360,n:'360 días',r:10.2},{d:540,n:'540 días',r:10.5}];
+const S={amt:5000000,term:2,pay:'venc',ren:'cap',cdts:[
+  {amt:3000000,term:1,start:Date.now()-62*864e5,id:'CDT-0381'}
+]};
+const stack=['home'];
+function go(id,noPush){ $$('.screen').forEach(s=>s.classList.remove('on')); $('#'+id).classList.add('on'); if(!noPush)stack.push(id); if(id==='share')drawQR(); if(id==='home')renderHome(); if(id==='invest')renderInvest();}
+function back(){ if(stack.length>1){stack.pop();go(stack[stack.length-1],true)} }
+function resetTo(id){ stack.length=0; stack.push(id); go(id,true) }
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2200)}
+
+// cálculo
+function calc(P,t){ const T=TERMS[t]; const g=P*(Math.pow(1+T.r/100,T.d/365)-1); const ret=g*0.04; return{g,ret,net:g-ret,total:P+g-ret,T} }
+const addDays=(d,n)=>new Date(d.getTime()+n*864e5).toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'});
+
+// NAV
+const ICONS={
+ home:'<svg viewBox="0 0 40 40"><rect x="5" y="22" width="12" height="13" fill="currentColor"/><rect x="21" y="5" width="14" height="30" fill="currentColor"/><path d="M11 6l1.8 3.9 4.2.5-3.1 2.9.8 4.2L11 15.4 7.3 17.5l.8-4.2L5 10.4l4.2-.5z" fill="currentColor"/></svg>',
+ invest:'<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="currentColor"/><text x="20" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#F6F8EE" font-family="Georgia">$</text></svg>',
+ learn:'<svg viewBox="0 0 40 40"><path d="M3 8c6-1 12-1 16 2v24c-4-3-10-3-16-2zM37 8c-6-1-12-1-16 2v24c4-3 10-3 16-2z" fill="currentColor"/></svg>'};
+$$('[data-nav]').forEach(n=>{ n.innerHTML=['home','invest','learn'].map(k=>`<button data-t="${k}">${ICONS[k]}</button>`).join(''); });
+function paintNav(){ const cur=stack[stack.length-1]; $$('[data-nav] button').forEach(b=>b.classList.toggle('on',b.dataset.t===cur)) }
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-nav] button'); if(b){ resetTo(b.dataset.t) } setTimeout(paintNav) });
+
+const CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 5l7 7-7 7"/></svg>';
+const ROCKET=`<svg viewBox="0 0 220 230" width="190"><defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#4E7F0E"/><stop offset=".5" stop-color="#B5D334"/><stop offset="1" stop-color="#7AB317"/></linearGradient></defs>
+<g transform="rotate(25 110 115)"><path d="M110 15l36 50v100h-72V65z" fill="url(#g1)"/><path d="M74 100h72M74 130h72" stroke="#2F4A0B" stroke-width="6" opacity=".55"/><circle cx="110" cy="75" r="13" fill="#F6F8EE" stroke="#2F4A0B" stroke-width="5"/><path d="M74 165h72l-10 26h-52z" fill="#C9A24A"/><path d="M110 191v30" stroke="#C9A24A" stroke-width="5" stroke-linecap="round"/></g>
+<path d="M30 40l8 18 19 2-14 13 4 19-17-10-17 10 4-19-14-13 19-2z" fill="#C9A24A" transform="translate(18 0) scale(.9)"/><path d="M170 120l6 13 14 2-10 9 3 14-13-7-12 7 3-14-10-9 14-2z" fill="#C9A24A"/></svg>`;
+const PIG=`<svg viewBox="0 0 300 230" width="270"><defs><linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#DDE8C0" stop-opacity=".5"/></linearGradient><linearGradient id="gd" x1="0" x2="1"><stop offset="0" stop-color="#8AC12B"/><stop offset="1" stop-color="#4E7F0E"/></linearGradient></defs>
+<ellipse cx="150" cy="212" rx="110" ry="9" fill="#0002"/>
+<path d="M72 78q-8-34 18-40l20 22z M110 60q10-34 40-26l-6 30z" fill="url(#gd)"/>
+<ellipse cx="150" cy="115" rx="100" ry="72" fill="url(#gl)" stroke="#B7C98A" stroke-width="2"/>
+<rect x="108" y="46" width="70" height="8" rx="4" fill="url(#gd)"/>
+<rect x="38" y="95" width="30" height="40" rx="8" fill="url(#gd)"/><ellipse cx="50" cy="112" rx="3" ry="8" fill="#2F4A0B"/>
+<path d="M246 80q22-18 26 4t-18 6" fill="none" stroke="url(#gd)" stroke-width="7" stroke-linecap="round"/>
+<g fill="url(#gd)"><rect x="84" y="170" width="30" height="36" rx="8"/><rect x="186" y="170" width="30" height="36" rx="8"/></g>
+<text x="150" y="132" text-anchor="middle" font-size="46" font-family="Georgia" fill="#7AB317" opacity=".85">$</text></svg>`;
+
+function renderHome(){
+  const tot=S.cdts.reduce((a,c)=>a+c.amt,0);
+  const has=S.cdts.length>0;
+  $('#homeBody').innerHTML=`
+    <div class="hero" style="margin-top:6px">${ROCKET}</div>
+    <h1>${has?'Tu dinero<br>trabajando por ti':'Listo, a invertir'}</h1>
+    <p class="sub">${has?'Tienes <b>'+S.cdts.length+' CDT activo'+(S.cdts.length>1?'s':'')+'</b> por '+cop(tot)+'. Sigue creciendo tu ahorro.':'Abre tu primer CDT, invita a otros a aportar y descubre cuánto podría crecer tu dinero.'}</p>
+    <div class="list">
+      <div class="row" onclick="startOpen()"><svg class="ico" viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="currentColor"/><text x="20" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#fff" font-family="Georgia">$</text></svg><div><b>Abrir un CDT</b><span>Desde $500.000, 100% digital.</span></div>${CHEV}</div>
+      <div class="row" onclick="go('share')"><svg class="ico" viewBox="0 0 40 40" fill="currentColor"><circle cx="20" cy="12" r="5"/><circle cx="9" cy="22" r="5"/><circle cx="31" cy="22" r="5"/><path d="M12 36q0-9 8-9t8 9zM1 36q0-7 8-7 3 0 5 1-4 3-4 6zM39 36q0-7-8-7-3 0-5 1 4 3 4 6z"/></svg><div><b>Invita a aportar a tu CDT</b><span>Comparte tu enlace o QR.</span></div>${CHEV}</div>
+      <div class="row" onclick="openSim()"><svg class="ico" viewBox="0 0 40 40" fill="currentColor"><rect x="4" y="24" width="8" height="12"/><rect x="16" y="15" width="8" height="21"/><rect x="28" y="5" width="8" height="31"/></svg><div><b>Simula tu rendimiento</b><span>Explora cuánto podría crecer tu dinero.</span></div>${CHEV}</div>
+    </div>
+    ${has?S.cdts.map(cdtCard).join(''):''}
+    <div class="card" style="display:flex;gap:14px;align-items:center"><span class="pill">Tip</span><span class="sub" style="font-size:14px">Con renovación automática tus intereses ganan intereses.</span></div>`;
+}
+function cdtCard(c){
+  const T=TERMS[c.term], r=calc(c.amt,c.term), el=Math.min(1,(Date.now()-c.start)/864e5/T.d);
+  const end=addDays(new Date(c.start),T.d);
+  return `<div class="card cdt"><div style="display:flex;justify-content:space-between"><span class="k">${c.id} · ${T.n}</span><span class="pill" style="background:#ffffff30;color:#fff">${T.r}% E.A.</span></div>
+  <div class="v">${cop(c.amt)}</div><div class="bar"><i style="width:${Math.max(4,el*100)}%"></i></div>
+  <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:13px"><span class="k">Vence ${end}</span><span>+${cop(r.net)} netos</span></div></div>`;
+}
+function renderInvest(){
+  const tot=S.cdts.reduce((a,c)=>a+c.amt,0);
+  $('#investBody').innerHTML=`
+    <p style="font-size:20px;margin-top:10px">Total invertido</p>
+    <div class="big" style="margin-top:6px">${cop(tot)}</div>
+    <div class="hero" style="margin:14px 0">${PIG}</div>
+    <div class="center"><h2 style="font-size:17px">Invierte desde $500.000 ⓘ</h2>
+    <p class="sub">${S.cdts.length?'Sigue sumando CDT para diversificar plazos.':'Abre tu primer CDT para empezar a ver tu rentabilidad.'}</p></div>
+    ${S.cdts.map(cdtCard).join('')}
+    <div class="list">
+      <div class="row" onclick="toast('Renovación automática configurada')"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 11a8 8 0 00-14-4M4 4v4h4M4 13a8 8 0 0014 4M20 20v-4h-4"/></svg><div><b>Configura renovaciones</b><span>Reinvierte automáticamente al vencer.</span></div>${CHEV}</div>
+      <div class="row" onclick="openSim()"><svg class="ico" viewBox="0 0 40 40" fill="currentColor"><rect x="4" y="24" width="8" height="12"/><rect x="16" y="15" width="8" height="21"/><rect x="28" y="5" width="8" height="31"/></svg><div><b>Simula un nuevo CDT</b><span>Compara plazos y tasas.</span></div>${CHEV}</div>
+    </div><div style="height:70px"></div>`;
+}
+
+// Simulador
+function openSim(){ go('sim'); simUpdate() }
+let simT=2;
+function simUpdate(){
+  const P=+$('#simRange').value, r=calc(P,simT), T=r.T;
+  $('#simRange').style.setProperty('--p',((P-5e5)/(1e8-5e5)*100)+'%');
+  $('#simTotal').textContent=cop(r.total);
+  $('#simLbl').textContent='Valor estimado al vencer a '+T.n+'*';
+  $('#simAmt').textContent=cop(P);
+  $('#simYear').textContent=new Date(Date.now()+T.d*864e5).toLocaleDateString('es-CO',{month:'short',year:'numeric'});
+  $('#simEnd').textContent=T.n;
+  $('#sR').textContent=T.r.toFixed(1).replace('.',',')+'% E.A.';
+  $('#sG').textContent=cop(r.g);$('#sT').textContent='−'+cop(r.ret);$('#sN').textContent='+'+cop(r.net);
+  const N=36, bars=[];
+  for(let i=1;i<=N;i++){ const d=T.d*i/N; const v=P*Math.pow(1+T.r/100,d/365); bars.push(v) }
+  const mn=P*0.98, mx=bars[N-1];
+  $('#simChart').innerHTML=bars.map(v=>`<i style="height:${12+(v-mn)/(mx-mn)*88}%"></i>`).join('');
+  $$('#simTerms button').forEach((b,i)=>b.classList.toggle('on',i===simT));
+}
+$('#simTerms').innerHTML=TERMS.map((t,i)=>`<button onclick="simT=${i};simUpdate()">${t.d}d</button>`).join('');
+$('#simRange').oninput=simUpdate;
+
+// Apertura
+function startOpen(fromSim){ if(fromSim){S.amt=+$('#simRange').value;S.term=simT} $('#oRange').value=S.amt; go('open1'); openUpdate() }
+function openUpdate(){
+  S.amt=+$('#oRange').value; const r=calc(S.amt,S.term);
+  $('#oRange').style.setProperty('--p',((S.amt-5e5)/(1e8-5e5)*100)+'%');
+  $('#oAmtBig').textContent=cop(S.amt);
+  $('#oNet').textContent=cop(r.total);
+  $('#oDate').textContent=addDays(new Date(),r.T.d);
+  $('#oTerms').innerHTML=TERMS.map((t,i)=>`<div class="term ${i===S.term?'on':''}" onclick="S.term=${i};openUpdate()"><b>${t.n}</b><span class="r">${t.r.toFixed(1).replace('.',',')}%</span> <small>E.A.</small></div>`).join('');
+  $('#oQuick').innerHTML=[1e6,5e6,10e6,25e6].map(v=>`<button class="${v===S.amt?'on':''}" onclick="$('#oRange').value=${v};openUpdate()">${short(v)}</button>`).join('');
+}
+$('#oRange').oninput=openUpdate;
+$$('[data-pay],[data-ren]').forEach(o=>o.onclick=()=>{ const k=o.dataset.pay?'pay':'ren'; $$(`[data-${k}]`).forEach(x=>x.classList.remove('on')); o.classList.add('on'); S[k]=o.dataset[k] });
+function renderReview(){
+  const r=calc(S.amt,S.term);
+  $('#rvCard').innerHTML=`<div class="k">Inviertes</div><div class="v">${cop(S.amt)}</div><div style="display:flex;justify-content:space-between;font-size:14px"><span>${r.T.n}</span><span>${r.T.r.toFixed(1).replace('.',',')}% E.A.</span></div>`;
+  const kv=(a,b)=>`<div class="kv"><span>${a}</span><b>${b}</b></div>`;
+  $('#rvList').innerHTML=kv('Rendimientos brutos',cop(r.g))+kv('Retención en la fuente (4%)','−'+cop(r.ret))+kv('Rendimientos netos','+'+cop(r.net))+kv('Total al vencimiento',cop(r.total))+kv('Vence',addDays(new Date(),r.T.d))+kv('Pago de rendimientos',S.pay==='venc'?'Al vencimiento':'Mensual')+kv('Al vencer',S.ren==='cap'?'Renovar':'Abonar a cuenta')+kv('Cuenta de origen','Ahorros ····4821');
+  $('#acc').checked=false; $('#confirmBtn').disabled=true;
+}
+$('#acc').onchange=e=>$('#confirmBtn').disabled=!e.target.checked;
+function confirmCdt(){
+  const id='CDT-'+String(Math.floor(Math.random()*9000)+1000);
+  S.cdts.unshift({amt:S.amt,term:S.term,start:Date.now(),id});
+  const r=calc(S.amt,S.term);
+  $('#doneTxt').textContent='Recibirás '+cop(r.total)+' el '+addDays(new Date(),r.T.d)+'.';
+  $('#doneList').innerHTML=`<div class="kv"><span>Número</span><b>${id}</b></div><div class="kv"><span>Monto</span><b>${cop(S.amt)}</b></div><div class="kv"><span>Plazo</span><b>${r.T.n}</b></div><div class="kv"><span>Tasa</span><b>${r.T.r.toFixed(1).replace('.',',')}% E.A.</b></div>`;
+  go('done');
+}
+
+// Aprender
+const LESSONS={
+ l1:[['4 min','¿Qué es un CDT?','#6B9A3A','🏦','Un Certificado de Depósito a Término es una inversión en la que dejas tu dinero en el banco por un plazo definido y recibes una tasa de interés conocida desde el primer día.'],
+     ['4 min','Tasa E.A. vs nominal','#8B4A3E','📈','La tasa efectiva anual (E.A.) incluye el efecto de capitalizar intereses durante un año; es la que debes usar para comparar productos.'],
+     ['3 min','Retención en la fuente','#C0A66A','🧾','Sobre los rendimientos se aplica una retención del 4% (referencia ilustrativa). Se descuenta automáticamente de tus intereses.']],
+ l2:[['5 min','¿Cómo funciona tu CDT?','#8B4A3E','🌱','Eliges monto y plazo, el banco debita tu cuenta y al vencer recibes capital más rendimientos, o lo renuevas automáticamente.'],
+     ['4 min','¿Cuánto puedo invertir?','#7C98AE','💵','Desde $500.000 hasta $100.000.000 de forma digital. Montos mayores, consulta con un asesor.'],
+     ['4 min','¿Y si necesito el dinero?','#6B9A3A','⏳','Puedes solicitar cancelación anticipada; el banco puede aplicar ajustes de tasa según las condiciones del producto.']]};
+Object.entries(LESSONS).forEach(([k,a])=>{ $('#'+k).innerHTML=a.map((l,i)=>`<div class="lc" onclick="openSheet('${k}',${i})"><div class="im" style="background:${l[2]}">${l[3]}</div><div class="t"><small>◔ ${l[0]}</small>${l[1]}</div></div>`).join('') });
+function openSheet(k,i){ const l=LESSONS[k][i]; $('#sheet').innerHTML=`<h3>${l[1]}</h3><p>${l[4]}</p><button class="btn" onclick="closeSheet()">Entendido</button>`; $('#sheetBg').classList.add('on') }
+function closeSheet(){ $('#sheetBg').classList.remove('on') }
+
+// QR decorativo
+function drawQR(){
+  const c=$('#qr'),x=c.getContext('2d'),N=29,s=290/N; x.clearRect(0,0,290,290);
+  let seed=7; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const fin=(r,cc)=>(r<7&&cc<7)||(r<7&&cc>=N-7)||(r>=N-7&&cc<7);
+  for(let r=0;r<N;r++)for(let cc=0;cc<N;cc++){
+    if(fin(r,cc))continue; if(Math.abs(r-14)<5&&Math.abs(cc-14)<5)continue;
+    if(rnd()>.5){x.fillStyle='#2B2F2A';x.beginPath();x.roundRect(cc*s+1.5,r*s+1.5,s-3,s-3,3);x.fill()}
+  }
+  [[0,0],[0,N-7],[N-7,0]].forEach(([r,cc])=>{
+    x.fillStyle='#7AB317';x.beginPath();x.roundRect(cc*s,r*s,7*s,7*s,12);x.fill();
+    x.fillStyle='#F6F8EE';x.beginPath();x.roundRect(cc*s+s,r*s+s,5*s,5*s,8);x.fill();
+    x.fillStyle='#4E7F0E';x.beginPath();x.roundRect(cc*s+2*s,r*s+2*s,3*s,3*s,6);x.fill();
+  });
+}
+renderHome(); paintNav();
+</script>
+</body>
+</html>
